@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>معلّم الإحصاء خطوة بخطوة</title>
+<meta name="claude:search" content="An interactive Arabic and English statistics tutor that teaches from zero: arithmetic basics, using a scientific calculator, then descriptive statistics, AI basics, correlation and regression, one small step at a time. Arabic lines read right to left and English or formula lines read left to right, never mixed. Each step has a worked example on a chalkboard and a quick question, plus a step-by-step calculator and a mixed final quiz. Like a beginner course or a for-dummies study guide.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Inter:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, patient teacher
+   IDEA a classroom chalkboard: the teacher writes each step, you answer under it
+   PICTURE the chalkboard band showing the live worked example of the current step, plus a route of lesson stations
+   COLOUR board green #1f4d3a, chalk white, chalk yellow #ffd84d accent, coral for wrong; white paper below
+   TYPE Cairo for Arabic lines (RTL), Inter for English and formula lines (LTR); every line is one direction only
+   LAYOUT laptop: board top, lesson card and question side by side under it; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1c17);--ink:light-dark(#13251d,#e7f0eb);--mut:light-dark(#4f6359,#a9bcb2);--board:#1f4d3a;--board2:#183d2e;--chalk:#f3f6ee;--yel:#ffd84d;--line:light-dark(#d8e2dc,#2a3d34);--card:light-dark(#f4f8f5,#162a21);--ok:light-dark(#11804a,#5bd394);--bad:light-dark(#c2410c,#ff8a5c);--fx:light-dark(#fff6cc,#3a3412)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.75 Cairo,system-ui,sans-serif;overflow-x:clip;direction:rtl}
+button,textarea,h1,h2,h3{font-weight:800}
+.c0{--c:light-dark(#c0392b,#ff7b6b)}.c1{--c:light-dark(#1f5fd1,#79b0ff)}.c2{--c:light-dark(#0f8a5f,#4fd69c)}.c3{--c:light-dark(#c2560c,#ffb454)}.c4{--c:light-dark(#7c3aed,#c4a4ff)}.c5{--c:light-dark(#be185d,#ff86bd)}.c6{--c:light-dark(#0e7490,#5fd4ea)}.c7{--c:light-dark(#8a6d00,#f0d34a)}
+.fxl{margin:0 0 12px}
+.fx{background:color-mix(in srgb,var(--c,#c2560c) 13%,var(--bg));border-left:5px solid var(--c,#c2560c);color:var(--ink)}
+.fx::before,.cl .l::before{content:"━━━━━━━━━━━━▶";display:block;font-size:11px;line-height:1.1;letter-spacing:-2px;margin-bottom:2px;color:var(--c,currentColor);direction:ltr;text-align:left}
+.tr{font-size:14px;color:var(--c,var(--mut));margin-top:3px}
+.cl{margin-bottom:8px}
+.k0{color:#ffd84d}.k1{color:#7fe3ff}.k2{color:#ff9ecb}.k3{color:#b8f27c}.k4{color:#ffb26b}.k5{color:#d3b8ff}
+.cl .tr{color:inherit;opacity:.85;font-size:14px}
+.legend{color:var(--yel);margin:0 0 14px}
+.l{direction:ltr;text-align:left;unicode-bidi:isolate;font-family:Inter,system-ui,sans-serif}
+.r{direction:rtl;text-align:right;unicode-bidi:isolate;font-family:Cairo,system-ui,sans-serif}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.board{background:var(--board);color:var(--chalk);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 24px);background-image:radial-gradient(ellipse at 80% 10%,#2a5e48 0,transparent 60%)}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.2;margin:0 0 4px;font-weight:800}
+.sub{color:#cfe0d6;margin:0 0 18px;max-width:70ch}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.st{border:2px dashed #8fb3a1;background:transparent;color:var(--chalk);border-radius:999px;padding:6px 14px;font:600 14px Cairo,sans-serif;cursor:pointer;min-height:40px}
+.st.on{background:var(--yel);color:#1b2a22;border-style:solid;border-color:var(--yel)}
+.st.done:not(.on){border-style:solid;border-color:#7fd1a5}
+.chalk{background:var(--board2);border-radius:14px;padding:18px 20px;min-height:170px;box-shadow:inset 0 0 0 6px #4a3426,inset 0 0 0 8px #2b1d14}
+.chalk h3{margin:0 0 8px;color:var(--yel);font-size:18px}
+.chalk .l{font-size:clamp(16px,2vw,20px);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.chalk .l b,.steps b{color:#fff;background:rgba(255,255,255,.16);padding:0 5px;border-radius:5px}
+.chalk .r{color:#a9d6bf;font-size:15px;margin-bottom:4px}
+.reveal{margin-top:10px;background:transparent;color:var(--yel);border:1px solid var(--yel);border-radius:8px;padding:6px 14px;font:600 14px Cairo;cursor:pointer;min-height:40px}
+.main{display:grid;gap:22px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.meta{color:var(--mut);font-size:14px;margin:0}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.35;margin:2px 0 12px}
+.body>*{margin:0 0 10px}
+.fx{background:var(--fx);border-radius:8px;padding:6px 12px;font-weight:600;overflow-wrap:anywhere}
+.term{border-right:5px solid var(--c);background:color-mix(in srgb,var(--c) 7%,var(--bg));padding:6px 12px;border-radius:8px}
+.term .l{font-weight:800;color:var(--c);font-size:17px}
+.li{display:flex;gap:10px;align-items:flex-start}
+.num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c,var(--board));color:#fff;display:grid;place-items:center;font:700 13px Inter;margin-top:3px}
+.opt{border-right:6px solid var(--c)!important}
+.tip{border-right:5px solid var(--c,var(--yel));background:light-dark(#fffbe6,#2a2710);padding:8px 12px;border-radius:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+td[dir=ltr],th[dir=ltr]{font-family:Inter,sans-serif;text-align:left}
+td[dir=rtl],th[dir=rtl]{text-align:right}
+.nav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button.b{font:600 16px Cairo,sans-serif;border-radius:10px;padding:8px 18px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--board);color:#fff;border-color:var(--board)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;width:100%;margin:0 0 8px;font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--board)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.fb{margin-top:8px;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--board);margin-right:0}
+.tool textarea{width:100%;font:16px Inter,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);direction:ltr;text-align:left}
+.tool label{font-weight:600;display:block;margin:10px 0 4px}
+.steps{background:var(--board2);color:var(--chalk);border-radius:12px;padding:14px 16px;line-height:1.9;overflow-wrap:anywhere}
+.steps b{color:var(--yel)}
+footer{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="band board"><div class="wrap">
+<h1>معلّم الإحصاء: من الصفر للامتحان</h1>
+<p class="sub">خطوة صغيرة كل مرة. السبورة بتوريك المثال محلول سطر بسطر، وتحتها سؤال بسيط تتأكد بيه إنك فهمت. ابدأ من الحساب من الصفر حتى لو حاسس إنه سهل.</p>
+<p class="legend">السهم الملوّن فوق أي معادلة أو أرقام بيوريك اتجاه القراءة: من الشمال لليمين. والسطر العربي اللي تحتها بيترجم أسامي الحاجات اللي فيها.</p>
+<nav class="route" id="route"></nav>
+<div class="chalk" aria-live="polite"><h3 id="chT"></h3><div id="chL"></div><button class="reveal" id="rev" type="button">اكتب السطر اللي بعده</button></div>
+</div></header>
+
+<main class="band"><div class="wrap main">
+<article class="card">
+<p class="meta" id="meta"></p>
+<div class="bar"><i id="barI"></i></div>
+<h2 id="tt"></h2>
+<div class="body" id="body"></div>
+<div class="nav"><button class="b" id="prev" type="button">السابق</button><button class="b pri" id="next" type="button">الخطوة اللي بعدها</button></div>
+</article>
+<aside class="card q" id="qbox"></aside>
+</div></main>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap main">
+<div class="card tool">
+<h2>حاسبة تشرحلك خطوة بخطوة</h2>
+<p class="meta">اكتب أرقامك مفصولة بفواصل أو مسافات.</p>
+<p class="meta">لو كتبت أرقام المتغير التاني كمان، هتطلعلك معادلة الانحدار والارتباط.</p>
+<label for="tx">أرقام المتغير الأول</label><div class="l meta">X</div><textarea id="tx" rows="2">2, 4, 4, 4, 5, 5, 7, 9</textarea>
+<label for="ty">أرقام المتغير التاني (اختياري، ونفس العدد)</label><div class="l meta">Y</div><textarea id="ty" rows="2"></textarea>
+<div class="nav"><button class="b pri" id="go" type="button">احسب واشرح</button><button class="b" id="ex2" type="button">جرّب مثال انحدار</button></div>
+</div>
+<div><div class="steps" id="out"></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">تقدّمك بيتحفظ على الجهاز ده بس. الأرقام والأمثلة للتدريب، والمرجع النهائي هو سلايدات الدكتور والزتونة.</div></footer>
+
+<script>
+{
+/* body items: "text"=Arabic line, "@text"=English/formula line, "•text"=numbered Arabic step, "!text"=Arabic tip, ["T",en,ar]=term, {tb:rows,dir}=table
+   chalk lines: LTR, "#text"=Arabic comment line */
+const L=[
+{n:"الحساب من الصفر",s:[
+{t:"ترتيب العمليات: مين يتحسب الأول؟",b:["لما تلاقي سطر فيه أكتر من عملية، فيه ترتيب ثابت زي إشارات المرور:","•الأقواس الأول دايمًا.","•بعدها الأُس والجذر، يعني التربيع والجذر التربيعي.","•بعدها الضرب والقسمة.","•وفي الآخر الجمع والطرح.","!احفظها كده: أقواس، أُس، ضرب وقسمة، جمع وطرح.",["T","Order of Operations","ده اسم القاعدة بالإنجليزي."]],
+ch:["2 + 3 × 4","= 2 + 12","#الضرب اتحسب الأول","= <b>14</b>","#مش عشرين!","(2 + 3) × 4 = 5 × 4 = <b>20</b>","#القوس غيّر الترتيب"],
+q:{q:"كام ناتج السطر ده؟",m:"10 − 4 ÷ 2",o:["3","8","6"],a:1,w:"القسمة قبل الطرح.",wm:"4 ÷ 2 = 2  →  10 − 2 = 8"}},
+{t:"الكسر: البسط والمقام",b:["الكسر ده قسمة متنكّرة.",["T","Numerator","البسط: الرقم اللي فوق."],["T","Denominator","المقام: الرقم اللي تحت."],"والخط اللي بينهم معناه قسمة.","!القاعدة الذهبية: احسب البسط كله لوحده، والمقام كله لوحده، وبعدين اقسم."],
+ch:["(6 + 4) / 2","Numerator = 6 + 4 = 10","Denominator = 2","10 ÷ 2 = <b>5</b>","#غلط شائع:","6 + 4 ÷ 2 = 8   ✗"],
+q:{q:"كام ناتج الكسر ده؟",m:"(8 + 2) / 5",o:["8.4","2","10"],a:1,w:"البسط الأول، وبعدين القسمة.",wm:"8 + 2 = 10  →  10 ÷ 5 = 2"}},
+{t:"التربيع والجذر",b:[["T","Square   x²","التربيع: الرقم مضروب في نفسه."],["T","Square root   √","الجذر: عكس التربيع. إيه الرقم اللي لو ضربته في نفسه يدّيك ده؟"],"@3² = 3 × 3 = 9        √9 = 3","تربيع الرقم السالب بيطلع موجب دايمًا:","@(−2)² = 4","!ده مهم جدًا في الإحصاء، لأننا بنربّع الانحرافات عشان السالب ما يلغيش الموجب."],
+ch:["(−3)² = (−3) × (−3) = <b>9</b>","√16 = <b>4</b>     because 4 × 4 = 16","√(9 + 16) = √25 = <b>5</b>","#اللي جوه الجذر يتحسب الأول"],
+q:{q:"كام ناتج ده؟",m:"(−4)²",o:["−16","16","−8"],a:1,w:"سالب في سالب بموجب.",wm:"(−4) × (−4) = 16"}},
+{t:"لما رقم يعدّي من ناحية للتانية في المعادلة",b:["المعادلة زي الميزان، وعلامة اليساوي هي نصّه.","لما تنقل رقم من ناحية للناحية التانية، بتقلب عمليته:",{tb:[["كانت","تبقى بعد ما تعدّي","Symbol"],["جمع","طرح","+  →  −"],["طرح","جمع","−  →  +"],["ضرب","قسمة","×  →  ÷"],["قسمة","ضرب","÷  →  ×"]]},"!الترتيب: انقل الجمع والطرح الأول، وبعدين الضرب والقسمة، لحد ما المجهول يقعد لوحده."],
+ch:["x + 5 = 12   →   x = 12 − 5 = <b>7</b>","3x = 12   →   x = 12 ÷ 3 = <b>4</b>","x / 4 = 5   →   x = 5 × 4 = <b>20</b>","2x + 3 = 11   →   2x = 8   →   x = <b>4</b>"],
+q:{q:"قيمة المجهول كام؟",m:"5x − 2 = 13",o:["3","2.2","15"],a:0,w:"الطرح يعدّي جمع، وبعدين الضرب يعدّي قسمة.",wm:"5x = 15  →  x = 15 ÷ 5 = 3"}},
+{t:"المجهول في المقام",b:["لو المجهول تحت في المقام، اضرب الطرفين فيه الأول عشان يطلع فوق، وبعدين كمّل عادي.","ده بالظبط اللي بيحصل لما يدّيك الخطأ المعياري والانحراف، ويطلب منك حجم العيّنة."],
+ch:["20 / x = 4","20 = 4x","#ضربنا الطرفين في المجهول","x = 20 ÷ 4 = <b>5</b>","10 / √n = 2   →   √n = 5   →   n = 5² = <b>25</b>"],
+q:{q:"قيمة المجهول كام؟",m:"30 / x = 6",o:["180","5","24"],a:1,w:"اضرب الطرفين في المجهول، وبعدين اقسم.",wm:"30 = 6x  →  x = 5"}},
+{t:"رمز المجموع وعدد القيم",b:[["T","Σ   (Sigma)","سيجما: معناها اجمع كله."],["T","n","عدد القيم."],["T","Σx²","ربّع كل قيمة لوحدها، وبعدين اجمع."],["T","(Σx)²","اجمع الأول، وبعدين ربّع المجموع."],"!الاتنين الأخيرين مختلفين تمامًا، وده فخ مشهور."],
+ch:["x = 2, 4, 6       n = 3","Σx = 2 + 4 + 6 = <b>12</b>","Σx² = 4 + 16 + 36 = <b>56</b>","(Σx)² = 12² = <b>144</b>"],
+q:{q:"كام مجموع المربعات للقيم دي؟",m:"x = 1, 2, 3     Σx² = ?",o:["36","14","6"],a:1,w:"ربّع كل رقم لوحده وبعدين اجمع.",wm:"1 + 4 + 9 = 14"}}
+]},
+{n:"الآلة الحاسبة",s:[
+{t:"أهم الزراير في الآلة الحاسبة",b:["الشرح على أشهر موديل في السوق:","@Casio fx-991ES Plus  /  fx-991EX",["T","x²","زرار التربيع: اكتب الرقم الأول وبعدين الزرار."],["T","√","زرار الجذر: الزرار الأول وبعدين الرقم، واقفل القوس."],["T","(−)","زرار الرقم السالب، وده غير زرار الطرح."],["T","▭/▭","زرار الكسر: بيكتبلك بسط فوق ومقام تحت، فمش محتاج تفكر في الأقواس."],["T","Ans","الناتج اللي فات."],["T","AC","امسح كله وابدأ من جديد."],"!لو مش متأكد، حط أقواس. الأقواس الزيادة عمرها ما بتغلّط الحساب."],
+ch:["(6 + 4) / 2 :","( 6 + 4 ) ÷ 2 =    →   <b>5</b>","√25 :","√ 2 5 ) =    →   <b>5</b>","(−3)² :","( (−) 3 ) x² =    →   <b>9</b>"],
+q:{q:"عشان تحسب الكسر ده صح على الآلة، تكتب إيه؟",m:"(8 + 2) / 5",o:["8 + 2 ÷ 5 =","( 8 + 2 ) ÷ 5 =","8 ÷ 5 + 2 ="],a:1,w:"لازم قوس حوالين البسط، وإلا الآلة هتقسم الأول."}},
+{t:"المتوسط والانحراف بالآلة",b:["الآلة بتحسبلك المتوسط والانحراف من غير ما تكتب القانون. الخطوات:","•ادخل وضع الإحصاء:","@MODE  →  STAT  →  1-VAR","•اكتب كل رقم واضغط يساوي بعده.","•اضغط زرار المسح:","@AC","•افتح قائمة النتايج:","@SHIFT  →  1 (STAT)  →  Var",["T","x̄","المتوسط."],["T","sx","انحراف العيّنة، وده اللي بنستخدمه في الغالب."],["T","σx","انحراف المجتمع."],"!في الموديل الأحدث بتبدأ من القائمة بالشكل ده:","@fx-991EX :   MENU  →  Statistics","!الأسامي ممكن تفرق شوية حسب الموديل، فجرّبها مرة قبل الامتحان."],
+ch:["Data: 2, 4, 4, 4, 5, 5, 7, 9","x̄ = <b>5</b>","sx = <b>2.138</b>     sample: ÷ (n − 1)","σx = <b>2</b>         population: ÷ n"],
+q:{q:"في الامتحان قالك إنها عيّنة. تاخد أنهي رقم من الآلة؟",o:["σx","sx","x̄"],a:1,w:"انحراف العيّنة بيقسم على عدد القيم ناقص واحد.",wm:"sx = sample standard deviation"}},
+{t:"الانحدار بالآلة",b:["•ادخل وضع الانحدار:","@MODE  →  STAT  →  A+BX","•اكتب أرقام المتغير المستقل في العمود الأول، والتابع في العمود التاني.","•افتح النتايج:","@AC  →  SHIFT  →  1  →  Reg",["T","A  =  b₀   (Intercept)","الجزء الثابت."],["T","B  =  b₁   (Slope)","الميل."],["T","r","معامل الارتباط."]],
+ch:["X: 1 2 3 4 5","Y: 2 4 5 4 5","A = b₀ = <b>2.2</b>","B = b₁ = <b>0.6</b>","r = <b>0.775</b>","Ŷ = 2.2 + 0.6X"],
+q:{q:"في وضع الانحدار، أنهي حرف هو الميل؟",o:["A","B","r"],a:1,w:"الحرف الأول هو الثابت، والتاني هو الميل.",wm:"A = b₀ ,   B = b₁"}}
+]},
+{n:"محاضرة 1 و2",s:[
+{t:"يعني إيه إحصاء؟ وصفي ولا استدلالي؟",b:[["T","Descriptive Statistics","إحصاء وصفي: بيلخّص البيانات اللي قدامك، زي المتوسط والرسم والجدول."],["T","Inferential Statistics","إحصاء استدلالي: بياخد عيّنة ويطلع منها حكم على المجتمع كله، زي التقدير واختبار الفروض والتنبؤ."]],
+ch:["#متوسط مرتبات الخمسين موظف دول تسعة آلاف جنيه","→ <b>Descriptive</b>","#إذن متوسط مرتبات الشركة كلها حوالي تسعة آلاف","→ <b>Inferential</b>"],
+q:{q:"من استطلاع أربعمية عميل، نتوقع إن أغلب عملاء الشركة كلها راضيين. ده:",o:["وصفي","استدلالي"],a:1,w:"عمّمنا من عيّنة على المجتمع كله."}},
+{t:"المجتمع والعيّنة، والمعلمة والإحصاءة",b:[{tb:[["","Population","Sample"],["بالعربي","المجتمع","العيّنة"],["الرقم اللي بيوصفه","معلمة","إحصاءة"],["English","Parameter","Statistic"],["Mean","μ","x̄"],["SD","σ","s"],["Size","N","n"]]},"!تحفيظة: كل كلمتين في السطر ده بيبدأوا بنفس الحرف:","@Population ↔ Parameter        Sample ↔ Statistic"],
+ch:["Population = all WE employees","Sample = 200 selected employees","Mean of the 200 = x̄ = <b>Statistic</b>"],
+q:{q:"الرمز ده معناه إيه؟",m:"μ",o:["متوسط العيّنة","متوسط المجتمع","الانحراف المعياري"],a:1,w:"ده متوسط المجتمع، ومتوسط العيّنة رمزه مختلف.",wm:"μ = population mean ,   x̄ = sample mean"}},
+{t:"مستويات القياس",b:[["T","Nominal","اسمي: أسماء بس من غير ترتيب، زي النوع والمحافظة."],["T","Ordinal","ترتيبي: فيه ترتيب، بس المسافات مش مضبوطة، زي ممتاز وجيد ومقبول."],["T","Interval","فتري: المسافات متساوية، بس مفيش صفر حقيقي، زي درجة الحرارة."],["T","Ratio","نسبي: فيه صفر حقيقي، زي المرتب والعمر والوزن."],"!احفظ الكلمة دي، ومعناها أسود بالفرنساوي، وترتيبها من الأضعف للأقوى:","@N · O · I · R"],
+ch:["Satisfaction (1–5)   →   <b>Ordinal</b>","Salary (EGP)   →   <b>Ratio</b>","Blood type   →   <b>Nominal</b>","Temperature °C   →   <b>Interval</b>"],
+q:{q:"عدد سنين الخبرة مستوى قياسه إيه؟",o:["Ordinal","Interval","Ratio"],a:2,w:"فيه صفر حقيقي، وينفع نقول عشر سنين ضعف خمسة."}},
+{t:"طرق المعاينة",b:[["T","Simple Random","عشوائية بسيطة: كل فرد فرصته متساوية، زي القرعة."],["T","Stratified","طبقية: نقسّم المجتمع لطبقات زي القطاعات، وناخد من كل طبقة."],["T","Systematic","منتظمة: ناخد كل فرد رقم كذا من الكشف، زي كل عاشر اسم."],["T","Cluster","عنقودية: نختار مجموعات كاملة بالقرعة، زي فروع كاملة."],["T","Biased Sample — Literary Digest 1936","عيّنة متحيّزة: سألوا حوالي مليونين، بس أغلبهم أغنيا، فتوقّعوا نتيجة الانتخابات غلط. الحجم الكبير ما بيصلّحش التحيّز."]],
+ch:["N = 1000 ,   n = 100","k = N / n = 1000 / 100 = <b>10</b>","→ pick 7, 17, 27, …","= <b>Systematic</b>"],
+q:{q:"قسّمنا الموظفين حسب القطاع، وأخدنا نسبة من كل قطاع. دي طريقة:",o:["Cluster","Stratified","Systematic"],a:1,w:"أخدنا من كل طبقة نسبة."}},
+{t:"نظرية النهاية المركزية والخطأ المعياري",b:[["T","Central Limit Theorem","نظرية النهاية المركزية: لو العيّنة كبيرة، توزيع متوسطات العيّنات بيقرب من شكل الجرس، مهما كان شكل المجتمع."],"@Rule of thumb:   n ≥ 30",["T","Standard Error","الخطأ المعياري: قد إيه متوسط العيّنة ممكن يبعد عن الحقيقة."],"@SE = σ / √n","!كل ما العيّنة تكبر، الخطأ المعياري يصغر، والتقدير يبقى أدق."],
+ch:["σ = 10 ,   n = 25","√n = √25 = 5","SE = 10 / 5 = <b>2</b>","n = 100   →   SE = 10 / 10 = <b>1</b>"],
+q:{q:"كام قيمة الخطأ المعياري؟",m:"σ = 12 ,   n = 36",o:["3","2","0.33"],a:1,w:"الجذر الأول، وبعدين القسمة.",wm:"√36 = 6  →  12 ÷ 6 = 2"}},
+{t:"المتوسط والوسيط والتباين والانحراف ومعامل الاختلاف",b:[["T","Mean    x̄ = Σx / n","المتوسط: اجمع وقسّم على العدد."],["T","Median","الوسيط: رتّب، وخد اللي في النص. لو العدد زوجي، خد متوسط الاتنين اللي في النص."],["T","Variance    s² = Σ(x − x̄)² / (n − 1)","التباين."],["T","Standard Deviation    s = √s²","الانحراف المعياري: جذر التباين."],["T","CV = s / x̄ × 100%","معامل الاختلاف: بنقارن بيه تشتت حاجتين وحداتهم مختلفة."]],
+ch:["x: 2 4 4 4 5 5 7 9       n = 8","x̄ = 40 / 8 = <b>5</b>","(x − x̄)²: 9 1 1 1 0 0 4 16","Σ = <b>32</b>","s² = 32 / 7 = <b>4.571</b>","s = √4.571 = <b>2.138</b>","CV = 2.138 / 5 = <b>42.8%</b>"],
+q:{q:"كام الوسيط للبيانات دي؟",m:"3, 7, 8",o:["6","7","8"],a:1,w:"مترتبين أصلًا، والرقم اللي في النص هو الوسيط. أما ستة فده المتوسط."}},
+{t:"المؤشرات وأساسيات الذكاء الاصطناعي",b:[["T","Dow Jones","مؤشر لتلاتين شركة أمريكية كبيرة، محسوب على السعر."],["T","S&P 500","مؤشر لخمسمية شركة، محسوب على القيمة السوقية، فهو أوسع وأدق في تمثيل السوق."],["T","AI ⊃ ML ⊃ DL","الذكاء الاصطناعي هو الدايرة الكبيرة، جواه تعلّم الآلة، وجواه التعلّم العميق."],"@Artificial Intelligence ⊃ Machine Learning ⊃ Deep Learning"],
+ch:["AI  ⊃  ML  ⊃  DL","every DL is ML, every ML is AI","#والعكس مش صحيح"],
+q:{q:"أنهي مؤشر فيه خمسمية شركة؟",o:["Dow Jones","S&P 500"],a:1,w:"التاني فيه خمسمية، والأول فيه تلاتين بس."}}
+]},
+{n:"محاضرة 3",s:[
+{t:"الخلية العصبية الصناعية",b:[["T","Neuron","بتاخد مدخلات، وتضرب كل مدخل في وزن، وتجمعهم مع انحياز، وتدخّل الناتج على دالة تقرر يطلع إيه."],["T","Weight","الوزن: أهمية كل مدخل."],["T","Bias","الانحياز: رقم بيتجمع على الإجمالي."],["T","Activation Function","دالة التنشيط: بتقرر الخرج."],"@output = f( Σ wᵢxᵢ + b )",["T","Neural Network:   Input → Hidden → Output","الشبكة العصبية: طبقات ورا بعض."]],
+ch:["x₁ = 2 ,  w₁ = 0.5","x₂ = 3 ,  w₂ = 1","b = 1","Σ = 2 × 0.5 + 3 × 1 + 1","  = 1 + 3 + 1 = <b>5</b>","output = f(5)"],
+q:{q:"في الخلية العصبية، اللي بيتضرب في كل مدخل اسمه:",o:["Bias","Weight","Output"],a:1,w:"كل مدخل بيتضرب في الوزن، والانحياز بيتجمع على الإجمالي."}},
+{t:"التعلّم بإشراف ومن غير إشراف",b:[["T","Supervised Learning","تعلّم بإشراف: البيانات معاها الإجابة الصح."],["T","Classification","تصنيف: زي سبام ولا مش سبام."],["T","Regression","انحدار: يتنبأ برقم، زي سعر أو مبيعات."],["T","Unsupervised Learning","تعلّم من غير إشراف: من غير إجابات، بيكتشف الأنماط لوحده."],["T","Clustering","تجميع: يجمّع المتشابه، زي شرائح العملاء."],["T","Dimensionality Reduction","تقليل الأبعاد: يقلّل عدد المتغيرات."]],
+ch:["Labeled emails (spam / not spam)","→ <b>Supervised · Classification</b>","Customer groups, no labels","→ <b>Unsupervised · Clustering</b>"],
+q:{q:"التنبؤ بسعر شقة من مساحتها ومكانها ده:",o:["Classification","Regression","Clustering"],a:1,w:"الناتج رقم، فده انحدار، وهو من التعلّم بإشراف."}},
+{t:"خوارزميات جينية وتنقيب ونظم خبيرة",b:[["T","Genetic Algorithms","خوارزميات جينية: بتقلّد التطور لحد ما توصل لأحسن حل."],"@Selection  →  Crossover  →  Mutation",["T","Data Mining","تنقيب البيانات: استخراج أنماط مخفية من بيانات ضخمة."],["T","Expert System = Knowledge Base + Inference Engine","نظام خبير: قاعدة معرفة فيها قواعد، ومحرّك استدلال بيطبّقها."],["T","NLP","معالجة اللغة الطبيعية، زي شات جي بي تي."],"!مزايا الذكاء الاصطناعي: سرعة، ودقة، وشغل طول اليوم.","!عيوبه: تكلفة، وتحيّز البيانات، والخصوصية، وأخطاء ممكن ما تبانش، وفقدان وظايف."],
+ch:["Selection → Crossover → Mutation","repeat until the best solution"],
+q:{q:"النظام الخبير بيتكون من إيه؟",o:["Knowledge Base + Inference Engine","Input + Output layers","Selection + Mutation"],a:0,w:"قاعدة معرفة، ومحرك استدلال يطبّق القواعد."}}
+]},
+{n:"محاضرة 4",s:[
+{t:"الربيعيات والمدى الربيعي",b:["•رتّب البيانات من الصغير للكبير.",["T","Q2","الربيع التاني هو الوسيط."],["T","Q1","الربيع الأول هو وسيط النص الصغير."],["T","Q3","الربيع التالت هو وسيط النص الكبير."],["T","IQR = Q3 − Q1","المدى الربيعي."]],
+ch:["3 5 7 8 | 9 11 13 15","Q2 = (8 + 9) / 2 = <b>8.5</b>","Q1 = (5 + 7) / 2 = <b>6</b>","Q3 = (11 + 13) / 2 = <b>12</b>","IQR = 12 − 6 = <b>6</b>"],
+q:{q:"كام المدى الربيعي؟",m:"Q1 = 20 ,   Q3 = 35",o:["55","15","27.5"],a:1,w:"الكبير ناقص الصغير.",wm:"35 − 20 = 15"}},
+{t:"القيم الشاذة والرسم الصندوقي",b:[["T","Outlier","قيمة شاذة: لو طلعت بره السور ده:"],"@Lower fence = Q1 − 1.5 × IQR","@Upper fence = Q3 + 1.5 × IQR",["T","Box Plot","الرسم الصندوقي: صندوق من الربيع الأول للتالت، وخط عند الوسيط، وشوارب لحد آخر قيمة جوه السور، والشواذ نقط لوحدها."]],
+ch:["Q1 = 6 ,   Q3 = 12 ,   IQR = 6","1.5 × 6 = 9","Lower = 6 − 9 = <b>−3</b>","Upper = 12 + 9 = <b>21</b>","25 > 21   →   <b>Outlier</b>"],
+q:{q:"هل القيمة دي شاذة؟",m:"Q1 = 10 ,   Q3 = 20 ,   x = 36",o:["أيوه","لأ"],a:0,w:"السور الأعلى أقل منها.",wm:"IQR = 10  →  Upper = 20 + 15 = 35 < 36"}},
+{t:"الدرجة المعيارية",b:[["T","z-score","الدرجة المعيارية: القيمة بعيدة عن المتوسط بكام انحراف معياري."],"@z = (x − x̄) / s","الموجب معناه فوق المتوسط، والسالب معناه تحته.","غالبًا لو القيمة من غير إشارة أكبر من تلاتة، بنعتبرها شاذة:","@|z| > 3   →   outlier"],
+ch:["x = 9 ,   x̄ = 5 ,   s = 2","z = (9 − 5) / 2","  = 4 / 2 = <b>2</b>","2 standard deviations above the mean"],
+q:{q:"كام الدرجة المعيارية؟",m:"x = 40 ,   x̄ = 50 ,   s = 5",o:["2","−2","−10"],a:1,w:"البسط الأول، وبعدين القسمة.",wm:"(40 − 50) / 5 = −10 / 5 = −2"}},
+{t:"الارتباط ومعامل التحديد",b:[["T","Pearson r","معامل ارتباط بيرسون: قوة واتجاه العلاقة الخطية بين متغيرين رقميين، من سالب واحد لموجب واحد."],"@−1 ≤ r ≤ +1","قريب من موجب واحد يعني علاقة طردية قوية. قريب من سالب واحد يعني عكسية قوية. قريب من الصفر يعني مفيش علاقة خطية.",["T","R² = r²","معامل التحديد: نسبة التغيّر في المتغير التابع اللي المستقل بيفسّرها."],["T","Spearman","سبيرمان: بيشتغل على الرُتب، فبنستخدمه مع البيانات الترتيبية أو لو فيه قيم شاذة."],"!الارتباط مش معناه إن واحد سبب التاني:","@Correlation ≠ Causation"],
+ch:["r = 0.8","R² = 0.8² = <b>0.64</b>","X explains 64% of the variation in Y"],
+q:{q:"العلاقة دي نوعها إيه؟",m:"r = −0.9",o:["ضعيفة","عكسية قوية","مفيش علاقة"],a:1,w:"الإشارة السالبة معناها عكسية، والرقم قريب من واحد فهي قوية."}}
+]},
+{n:"محاضرة 5",s:[
+{t:"نموذج الانحدار",b:["@Y = β₀ + β₁X + ε",["T","Y — Dependent","المتغير التابع: اللي عايزين نتنبأ بيه."],["T","X — Independent","المتغير المستقل."],["T","β₀ — Intercept","الثابت: قيمة التابع لما المستقل يبقى صفر."],["T","β₁ — Slope","الميل: التابع بيزيد قد إيه لما المستقل يزيد واحد."],["T","ε — Error","الخطأ العشوائي."]],
+ch:["Ŷ = 2.2 + 0.6X","X = 10   →   Ŷ = 2.2 + 6 = <b>8.2</b>","each +1 in X adds 0.6 to Y"],
+q:{q:"كام القيمة المتوقعة؟",m:"Ŷ = 50 + 3X ,   X = 4",o:["212","62","57"],a:1,w:"الضرب الأول، وبعدين الجمع.",wm:"3 × 4 = 12  →  50 + 12 = 62"}},
+{t:"افتراضات الانحدار",b:[["T","Linearity","العلاقة خطية."],["T","Independence of errors","الأخطاء مستقلة عن بعض، يعني مفيش ارتباط ذاتي."],["T","Normality of errors","الأخطاء موزعة توزيع طبيعي."],["T","Homoscedasticity","تباين الأخطاء ثابت."],["T","No Multicollinearity","المتغيرات المستقلة مش مرتبطة ببعض جامد."],["T","Mean of errors = 0","متوسط الأخطاء صفر."],"!راجع صياغة الدكتور في الزتونة للافتراضات الستة والمراحل الأربعة، لأن الأسامي والترتيب ممكن يختلفوا شوية عن هنا."],
+ch:["Homo = same","scedastic = scatter","→ constant spread of errors"],
+q:{q:"لو المتغيرات المستقلة مرتبطة ببعض جامد، المشكلة اسمها:",o:["Autocorrelation","Multicollinearity","Heteroscedasticity"],a:1,w:"كذا متغير ماشيين على خط واحد."}},
+{t:"معامل التحديد واختبارات المعنوية",b:[["T","R²","النموذج بيفسّر كام في المية من التابع."],["T","Adjusted R²","نفس الفكرة، بس بيعاقب على المتغيرات الزيادة، فهو أحسن في المقارنة بين نماذج."],["T","t-test","هل متغير واحد مؤثر؟"],["T","F-test","هل النموذج كله مفيد؟"],"!القاعدة: لو قيمة بي أصغر من خمسة في المية، يبقى فيه تأثير، وبالمصطلح نقول إنه معنوي.","@p < 0.05   →   Significant"],
+ch:["X:  p = 0.003 < 0.05","→ <b>Significant</b> ✓","Model F:  p = 0.21 > 0.05","→ <b>Not significant</b> ✗"],
+q:{q:"القرار إيه؟",m:"p-value = 0.40",o:["مؤثر","مش مؤثر"],a:1,w:"القيمة أكبر من خمسة في المية.",wm:"0.40 > 0.05  →  not significant"}}
+]},
+{n:"محاضرة 6",s:[
+{t:"حل الانحدار البسيط باليد",b:["الخطوات بطريقة المربعات الصغرى:","@Least Squares","•احسب متوسط المستقل ومتوسط التابع.","@x̄ ,   ȳ","•لكل صف، اطرح المتوسط من القيمة.","@(x − x̄) ,   (y − ȳ)","•احسب المجموعين دول:","@Sxy = Σ(x − x̄)(y − ȳ)","@Sxx = Σ(x − x̄)²","•احسب الميل والثابت:","@b₁ = Sxy / Sxx","@b₀ = ȳ − b₁x̄"],
+ch:["x: 1 2 3 4 5     y: 2 4 5 4 5","x̄ = 3     ȳ = 4","x − x̄: −2 −1 0 1 2","y − ȳ: −2  0 1 0 1","Sxy = 4 + 0 + 0 + 0 + 2 = <b>6</b>","Sxx = 4 + 1 + 0 + 1 + 4 = <b>10</b>","b₁ = 6 / 10 = <b>0.6</b>","b₀ = 4 − 0.6 × 3 = <b>2.2</b>"],
+q:{q:"كام الميل؟",m:"Sxy = 20 ,   Sxx = 40",o:["2","0.5","60"],a:1,w:"اقسم الأول على التاني.",wm:"20 / 40 = 0.5"}},
+{t:"الارتباط ومعامل التحديد باليد",b:["@r = Sxy / √(Sxx × Syy)","@Syy = Σ(y − ȳ)²","@R² = r²","!قبل الحساب: ارسم شكل الانتشار وعلّق عليه من حيث الاتجاه والشكل والقيم الشاذة، وشوف لو فيه قيم ناقصة.","@Scatter plot  ·  Missing values  ·  Outliers"],
+ch:["Syy = 4 + 0 + 1 + 0 + 1 = 6","r = 6 / √(10 × 6)","  = 6 / √60 = 6 / 7.746","  = <b>0.775</b>","R² = 0.775² = <b>0.60</b>"],
+q:{q:"كام معامل التحديد؟",m:"r = 0.5",o:["0.25","1","0.5"],a:0,w:"ربّع الرقم.",wm:"0.5 × 0.5 = 0.25"}},
+{t:"قراءة مخرجات البرنامج",b:[{dir:"ltr",tb:[["Predictor","Coef","SE Coef","T","P"],["Constant","2.2","0.94","2.34","0.101"],["X","0.6","0.28","2.12","0.124"]]},"@T = Coef / SE Coef","اقرأ عمود بي: هنا القيمة أكبر من خمسة في المية، فالمتغير مش معنوي، لأن العيّنة صغيرة.","@P = 0.124 > 0.05          R-Sq = 60%",["T","Fit","القيمة المتوقعة."],["T","95% CI","المدى اللي واثقين إن المتوسط الحقيقي جواه."]],
+ch:["T = 0.6 / 0.28 ≈ <b>2.12</b>","P = 0.124 > 0.05","→ <b>not significant</b>"],
+q:{q:"عشان تعرف المتغير مؤثر ولا لأ، تبص على أنهي عمود؟",o:["Coef","P","SE Coef"],a:1,w:"لو قيمته أقل من خمسة في المية يبقى مؤثر."}}
+]},
+{n:"محاضرة 7",s:[
+{t:"الانحدار المتعدد والاختيار التدريجي",b:["@Y = b₀ + b₁X₁ + b₂X₂ + … + bₖXₖ","أكتر من متغير مستقل. كل معامل بيقيس أثر المتغير بتاعه مع تثبيت الباقي.",["T","Stepwise — Forward","نبدأ من الصفر ونضيف أقوى متغير، واحد واحد."],["T","Stepwise — Backward","نبدأ بكل المتغيرات ونشيل الأضعف، واحد واحد."]],
+ch:["Ŷ = 10 + 2X₁ + 0.5X₂","X₁ = 3 ,   X₂ = 8","Ŷ = 10 + 6 + 4 = <b>20</b>"],
+q:{q:"بدأنا بكل المتغيرات وشيلنا الضعيف واحد واحد. دي طريقة:",o:["Forward","Backward"],a:1,w:"بدأنا بالكل وشيلنا."}},
+{t:"الاختبارات التشخيصية التسعة",b:[{tb:[["Test","بيختبر إيه","Good result"],["t","كل متغير لوحده","p < 0.05"],["F","النموذج كله","p < 0.05"],["R² / Adj R²","نسبة التفسير","higher is better"],["Shapiro-Wilk","طبيعية الأخطاء","p > 0.05"],["Breusch-Pagan","ثبات التباين","p > 0.05"],["Durbin-Watson","استقلال الأخطاء","≈ 2  (1.5 – 2.5)"],["VIF","الارتباط بين المستقلين","< 10  (best < 5)"],["AIC","مقارنة النماذج","lower is better"],["BIC","مقارنة النماذج","lower is better"]]},"!انتبه للفخ ده:","في أول اختبارين، عايز قيمة بي صغيرة، عشان معناها فيه تأثير:","@t , F   →   p < 0.05","وفي اختبارات الطبيعية وثبات التباين، عايزها كبيرة، عشان معناها مفيش مشكلة:","@Shapiro-Wilk , Breusch-Pagan   →   p > 0.05"],
+ch:["Shapiro p = 0.42 > 0.05   →   normal ✓","BP p = 0.03 < 0.05   →   <b>problem</b> ✗","DW = 1.95 ≈ 2   ✓","VIF = 12 > 10   →   <b>multicollinearity</b> ✗"],
+q:{q:"القيمة دي معناها إيه؟",m:"Durbin-Watson = 0.6",o:["كويس","فيه ارتباط ذاتي في الأخطاء","فيه ارتباط بين المتغيرات المستقلة"],a:1,w:"بعيدة جدًا عن اتنين، فالأخطاء مش مستقلة.",wm:"DW far from 2  →  Autocorrelation"}},
+{t:"التنبؤ وفترة الثقة",b:["بنعوّض قيم المتغيرات المستقلة في المعادلة ونطلع القيمة المتوقعة، والبرنامج بيدّيك فترة خمسة وتسعين في المية: حد أدنى وحد أعلى.","@Point Forecast   Ŷ",["T","Confidence Interval","لمتوسط التابع، وهي الأضيق."],["T","Prediction Interval","لقيمة واحدة جديدة، وهي الأوسع."]],
+ch:["Ŷ = 20","95% PI: (16.5 , 23.5)","95% sure the next value falls in this range"],
+q:{q:"أنهي فترة أوسع؟",o:["Confidence Interval","Prediction Interval"],a:1,w:"التنبؤ بقيمة واحدة فيه شك أكتر من التنبؤ بالمتوسط."}}
+]}
+];
+L.push({n:"امتحان تجريبي",quiz:true,s:[{t:"",b:[]}]});
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AR=/[؀-ۿ]/;
+const dirOf=s=>AR.test(s)?"rtl":"ltr";
+let st={l:0,s:0,done:{}};
+try{const v=JSON.parse(localStorage.getItem("statTutor")||"null");if(v&&L[v.l]&&L[v.l].s[v.s])st=v}catch(e){}
+const save=()=>{try{localStorage.setItem("statTutor",JSON.stringify(st))}catch(e){}};
+let shown=1,qz=null;
+
+const TR={"x̄":"المتوسط","ȳ":"متوسط التابع","n":"عدد القيم","N":"حجم المجتمع","Σx":"مجموع القيم","Σx²":"مجموع المربعات","(Σx)²":"مربع المجموع","Σ":"المجموع","Σ(x − x̄)²":"مجموع مربعات الانحرافات","(x − x̄)²":"مربعات الانحرافات","s²":"التباين","s":"الانحراف المعياري","σ":"الانحراف المعياري للمجتمع","σx":"انحراف المجتمع","sx":"انحراف العيّنة","σ (population)":"انحراف المجتمع","SE":"الخطأ المعياري","CV":"معامل الاختلاف","Median":"الوسيط","Sorted":"البيانات مترتبة","Data":"البيانات","Q1":"الربيع الأول","Q2":"الوسيط","Q3":"الربيع التالت","IQR":"المدى الربيعي","Lower":"السور الأدنى","Upper":"السور الأعلى","Lower fence":"السور الأدنى","Upper fence":"السور الأعلى","z":"الدرجة المعيارية","|z| > 3":"الدرجة المعيارية أكبر من تلاتة","r":"معامل الارتباط","R²":"معامل التحديد","R² = r²":"معامل التحديد","Sxy":"مجموع حاصل ضرب الانحرافات","Sxx":"مجموع مربعات انحرافات المستقل","Syy":"مجموع مربعات انحرافات التابع","b₁":"الميل","b₀":"الثابت","A":"الثابت","B":"الميل","Ŷ":"القيمة المتوقعة","Y":"المتغير التابع","X":"المتغير المستقل","x":"القيم","y":"قيم التابع","x − x̄":"انحراف المستقل عن متوسطه","y − ȳ":"انحراف التابع عن متوسطه","(x − x̄)":"انحراف المستقل عن متوسطه","(y − ȳ)":"انحراف التابع عن متوسطه","k":"طول الخطوة","Numerator":"البسط","Denominator":"المقام","output":"الخرج","b":"الانحياز","T":"قيمة تي","P":"قيمة بي","p-value":"قيمة بي","μ":"متوسط المجتمع","√n":"جذر عدد القيم","x₁":"المدخل الأول","w₁":"الوزن الأول","x₂":"المدخل التاني","w₂":"الوزن التاني","X₁":"المتغير المستقل الأول","X₂":"المتغير المستقل التاني","Model F":"اختبار النموذج كله","DW":"اختبار استقلال الأخطاء","Durbin-Watson":"اختبار استقلال الأخطاء","VIF":"معامل تضخم التباين","Shapiro p":"اختبار طبيعية الأخطاء","BP p":"اختبار ثبات التباين","Population":"المجتمع","Sample":"العيّنة","Mean of the 200":"متوسط العيّنة","MODE":"زرار الوضع","STAT":"الإحصاء","1-VAR":"متغير واحد","A+BX":"الانحدار الخطي","AC":"المسح","SHIFT":"زرار الوظيفة التانية","1 (STAT)":"الإحصاء","Var":"قائمة النتايج","Reg":"قائمة الانحدار","MENU":"القائمة","Statistics":"الإحصاء","Descriptive":"إحصاء وصفي","Inferential":"إحصاء استدلالي","Systematic":"منتظمة","Outlier":"قيمة شاذة","outlier":"قيمة شاذة","Significant":"معنوي","Not significant":"مش معنوي","not significant":"مش معنوي","Supervised · Classification":"تعلّم بإشراف وتصنيف","Unsupervised · Clustering":"تعلّم من غير إشراف وتجميع","Ordinal":"ترتيبي","Ratio":"نسبي","Nominal":"اسمي","Interval":"فتري","Satisfaction (1–5)":"مستوى الرضا","Salary (EGP)":"المرتب","Blood type":"فصيلة الدم","Temperature °C":"درجة الحرارة","Rule of thumb":"قاعدة عملية","Least Squares":"المربعات الصغرى","Point Forecast":"التنبؤ بقيمة واحدة","95% PI":"فترة التنبؤ","R-Sq":"معامل التحديد","Correlation ≠ Causation":"الارتباط مش سببية","Scatter plot  ·  Missing values  ·  Outliers":"شكل الانتشار، والقيم الناقصة، والقيم الشاذة","Selection":"الاختيار","Crossover":"التزاوج","Mutation":"الطفرة","Square root":"الجذر","Lower fence = Q1 − 1.5 × IQR":"السور الأدنى","Upper fence = Q3 + 1.5 × IQR":"السور الأعلى","normal":"طبيعي","problem":"فيه مشكلة","multicollinearity":"ارتباط بين المستقلين","Autocorrelation":"ارتباط ذاتي","DW far from 2":"بعيد عن اتنين","sample":"عيّنة","population":"مجتمع","t , F":"اختبار تي واختبار إف","Shapiro-Wilk , Breusch-Pagan":"اختبار الطبيعية واختبار ثبات التباين","output = f( Σ wᵢxᵢ + b )":"الخرج"};
+const trOf=h=>{const s=String(h).replace(/<[^>]+>/g,"").replace(/[✓✗⚠]/g,"").replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&amp;/g,"&");const out=[];
+ const push=v=>{if(v&&!out.includes(v))out.push(v)};
+ push(TR[s.trim()]);
+ s.split(/→|,(?=\s)|\s{3,}/).forEach(seg=>{seg=seg.trim();if(!seg)return;const k=seg.split(/\s*[=:<>≈]\s*/)[0].trim();push(TR[k]||TR[seg]||TR[seg.replace(/^=\s*/,"")])});
+ return out.join("، ")};
+const fl=(html,cls)=>{const t=trOf(html);return `<div class="fxl ${cls||""}"><div class="l fx">${html}</div>${t?`<div class="r tr">${esc(t)}</div>`:""}</div>`};
+function bodyHTML(items){
+ let k=0,c=0;const C=()=>"c"+(c++%8);
+ return items.map(it=>{
+  if(Array.isArray(it))return `<div class="term ${C()}"><div class="l">${esc(it[1])}</div><div class="r">${esc(it[2])}</div></div>`;
+  if(typeof it==="object"){const rows=it.tb;return `<div class="scroll"><table dir="${it.dir||"rtl"}">${rows.map((r,i)=>`<tr>${r.map(c=>{const t=i?"td":"th";return `<${t} dir="${c?dirOf(c):"rtl"}">${esc(c)}</${t}>`}).join("")}</tr>`).join("")}</table></div>`}
+  const c=it[0],t=it.slice(1);
+  if(c==="@")return fl(esc(t),C());
+  if(c==="•"){k++;return `<div class="r li ${C()}"><span class="num">${k}</span><span>${esc(t)}</span></div>`}
+  if(c==="!")return `<div class="r tip ${C()}">${esc(t)}</div>`;
+  return `<p class="r">${esc(it)}</p>`;
+ }).join("");
+}
+function route(){
+ $("route").innerHTML=L.map((x,i)=>{const d=!x.quiz&&x.s.every((_,j)=>st.done[i+"-"+j]);return `<button type="button" class="st${i===st.l?" on":""}${d?" done":""}" style="border-color:${["#ffd84d","#7fe3ff","#ff9ecb","#b8f27c","#ffb26b","#d3b8ff"][i%6]}" data-i="${i}">${x.n}${d?" ✓":""}</button>`}).join("");
+ $("route").querySelectorAll(".st").forEach(b=>b.onclick=()=>{st.l=+b.dataset.i;st.s=0;render()});
+}
+const chl=(x,i)=>{const t=trOf(x);return `<div class="cl k${i%6}"><div class="l">${x}</div>${t?`<div class="r tr">${esc(t)}</div>`:""}</div>`};
+function chalk(c){
+ const lines=c.ch||[];$("chT").textContent=c.t;
+ $("chL").innerHTML=lines.slice(0,shown).map((x,i)=>x[0]==="#"?`<div class="r">${esc(x.slice(1))}</div>`:chl(x,i)).join("");
+ $("rev").hidden=shown>=lines.length;
+}
+function render(){
+ const les=L[st.l];shown=1;route();save();
+ if(les.quiz)return quiz();
+ const c=les.s[st.s];
+ $("meta").textContent=`${les.n} · خطوة ${st.s+1} من ${les.s.length}`;
+ $("barI").style.width=((st.s+1)/les.s.length*100)+"%";
+ $("tt").textContent=c.t;$("body").innerHTML=bodyHTML(c.b);
+ $("prev").disabled=st.l===0&&st.s===0;
+ $("next").textContent=st.s<les.s.length-1?"الخطوة اللي بعدها":"الدرس اللي بعده";
+ chalk(c);ask(c.q,st.l+"-"+st.s);
+}
+function ask(q,key,onDone){
+ const box=$("qbox");
+ box.innerHTML=`<p class="meta">سؤال سريع</p><h3 class="r">${esc(q.q)}</h3>${q.m?fl(esc(q.m),"c1"):""}<div style="height:10px"></div>${q.o.map((o,i)=>`<button type="button" class="opt c${(i*3+2)%8} ${dirOf(o)==="rtl"?"r":"l"}" data-i="${i}">${esc(o)}</button>`).join("")}<div class="fb" aria-live="polite"></div>`;
+ box.querySelectorAll(".opt").forEach((b,i)=>b.onclick=()=>{
+  const ok=i===q.a,fb=box.querySelector(".fb");
+  box.querySelectorAll(".opt").forEach(x=>x.classList.remove("ok","bad"));
+  b.classList.add(ok?"ok":"bad");
+  fb.style.color=ok?"var(--ok)":"var(--bad)";
+  fb.innerHTML=ok?`<div class="r">صح! ${esc(q.w)}</div>${q.wm?fl(esc(q.wm),"c2"):""}`:`<div class="r">لأ، جرّب تاني. ارجع للسبورة واقرأ الخطوات.</div>`;
+  if(ok&&key){st.done[key]=1;save();route()}
+  onDone&&onDone(ok);
+ });
+}
+function quiz(){
+ const all=[];L.forEach(x=>x.s.forEach(c=>c.q&&all.push(c.q)));
+ if(!qz)qz={list:all.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).slice(0,12).map(v=>v[1]),i:0,score:0,tried:false};
+ const q=qz.list[qz.i],N=qz.list.length;
+ $("meta").textContent=`امتحان تجريبي · سؤال ${Math.min(qz.i+1,N)} من ${N}`;
+ $("barI").style.width=(qz.i/N*100)+"%";
+ $("tt").textContent=q?"جاوب من غير ما تبص":`النتيجة: ${qz.score} من ${N}`;
+ $("body").innerHTML=q?bodyHTML(["كل سؤال من درس مختلف. الدرجة بتتحسب على أول محاولة بس."]):bodyHTML([qz.score>=9?"ممتاز، جاهز للامتحان.":"راجع الدروس اللي غلطت فيها، وبعدين اعمل الامتحان تاني."]);
+ $("chT").textContent="امتحان";$("chL").innerHTML=q?`<div class="l">Good luck!</div>`:`<div class="l">Score: <b>${qz.score} / ${N}</b></div>`;$("rev").hidden=true;
+ $("next").textContent=q?"السؤال اللي بعده":"امتحان جديد";$("prev").disabled=false;
+ if(q){qz.tried=false;ask(q,null,ok=>{if(!qz.tried&&ok)qz.score++;qz.tried=true})}else $("qbox").innerHTML=`<p class="meta">خلصت</p>`;
+}
+$("rev").onclick=()=>{shown++;chalk(L[st.l].s[st.s])};
+$("next").onclick=()=>{
+ const les=L[st.l];
+ if(les.quiz){if(qz&&qz.i<qz.list.length)qz.i++;else qz=null;return quiz()}
+ if(st.s<les.s.length-1)st.s++;else if(st.l<L.length-1){st.l++;st.s=0}
+ render();window.scrollTo({top:0,behavior:"smooth"});
+};
+$("prev").onclick=()=>{
+ if(L[st.l].quiz){qz=null;st.l--;st.s=L[st.l].s.length-1;return render()}
+ if(st.s>0)st.s--;else if(st.l>0){st.l--;st.s=L[st.l].s.length-1}render();
+};
+
+const num=s=>s.split(/[\s,،;]+/).filter(Boolean).map(Number).filter(v=>!isNaN(v));
+const r=v=>+v.toFixed(4);
+function solve(){
+ const x=num($("tx").value),y=num($("ty").value),o=[];
+ if(x.length<2){$("out").textContent="Enter at least 2 numbers in X.";return}
+ const n=x.length,sx=x.reduce((a,b)=>a+b,0),m=sx/n,so=[...x].sort((a,b)=>a-b);
+ const med=n%2?so[(n-1)/2]:(so[n/2-1]+so[n/2])/2;
+ const d2=x.map(v=>(v-m)**2),ss=d2.reduce((a,b)=>a+b,0),vr=ss/(n-1),sd=Math.sqrt(vr);
+ o.push(`n = ${n}`,`Σx = ${x.join(" + ")} = <b>${r(sx)}</b>`,`x̄ = ${r(sx)} / ${n} = <b>${r(m)}</b>`,`Sorted: ${so.join(", ")}`,`Median = <b>${r(med)}</b>`,`(x − x̄)²: ${d2.map(r).join(", ")}`,`Σ(x − x̄)² = <b>${r(ss)}</b>`,`s² = ${r(ss)} / (${n} − 1) = <b>${r(vr)}</b>`,`s = √${r(vr)} = <b>${r(sd)}</b>`,`σ (population) = √(${r(ss)} / ${n}) = <b>${r(Math.sqrt(ss/n))}</b>`);
+ if(m)o.push(`CV = ${r(sd)} / ${r(m)} × 100 = <b>${r(sd/m*100)}%</b>`);
+ if(y.length){
+  if(y.length!==n)o.push("","⚠ Y must have the same count as X.");
+  else{
+   const my=y.reduce((a,b)=>a+b,0)/n,dx=x.map(v=>v-m),dy=y.map(v=>v-my);
+   const sxy=dx.reduce((a,v,i)=>a+v*dy[i],0),syy=dy.reduce((a,v)=>a+v*v,0);
+   const b1=sxy/ss,b0=my-b1*m,rr=sxy/Math.sqrt(ss*syy);
+   o.push("","— Regression —",`ȳ = <b>${r(my)}</b>`,`x − x̄: ${dx.map(r).join(", ")}`,`y − ȳ: ${dy.map(r).join(", ")}`,`Sxy = Σ(x − x̄)(y − ȳ) = <b>${r(sxy)}</b>`,`Sxx = <b>${r(ss)}</b>     Syy = <b>${r(syy)}</b>`,`b₁ = ${r(sxy)} / ${r(ss)} = <b>${r(b1)}</b>`,`b₀ = ${r(my)} − ${r(b1)} × ${r(m)} = <b>${r(b0)}</b>`,`Ŷ = ${r(b0)} + ${r(b1)}X`,`r = ${r(sxy)} / √(${r(ss)} × ${r(syy)}) = <b>${r(rr)}</b>`,`R² = <b>${r(rr*rr)}</b>`);
+  }
+ }
+ $("out").innerHTML=o.map((x,i)=>x?chl(x,i):"<br>").join("");
+}
+$("go").onclick=solve;
+$("ex2").onclick=()=>{$("tx").value="1, 2, 3, 4, 5";$("ty").value="2, 4, 5, 4, 5";solve()};
+render();solve();
+}
+</script>
+</body>
+</html>
