@@ -282,6 +282,12 @@ const trOf=h=>{const s=String(h).replace(/<[^>]+>/g,"").replace(/[✓✗⚠]/g,"
  push(TR[s.trim()]);
  s.split(/→|,(?=\s)|\s{3,}/).forEach(seg=>{seg=seg.trim();if(!seg)return;const k=seg.split(/\s*[=:<>≈]\s*/)[0].trim();push(TR[k]||TR[seg]||TR[seg.replace(/^=\s*/,"")])});
  return out.join("، ")};
+const GL=[["ترتيب العمليات", "Order of Operations"], ["الانحراف المعياري", "Standard Deviation"], ["معامل الاختلاف", "Coefficient of Variation"], ["معامل ارتباط بيرسون", "Pearson Correlation Coefficient"], ["معامل الارتباط", "Correlation Coefficient"], ["معامل التحديد", "Coefficient of Determination"], ["الخطأ المعياري", "Standard Error"], ["نظرية النهاية المركزية", "Central Limit Theorem"], ["ارتباط الرتب", "Rank Correlation"], ["المدى الربيعي", "IQR"], ["الربيع الأول", "Q1"], ["الربيع التالت", "Q3"], ["الدرجة المعيارية", "z-score"], ["القيم الشاذة", "Outliers"], ["قيمة شاذة", "Outlier"], ["الرسم الصندوقي", "Box Plot"], ["شكل الانتشار", "Scatter plot"], ["القيم الناقصة", "Missing values"], ["المربعات الصغرى", "Least Squares"], ["المتغير التابع", "Dependent variable"], ["المتغير المستقل", "Independent variable"], ["ثبات التباين", "Homoscedasticity"], ["الارتباط الذاتي", "Autocorrelation"], ["ارتباط ذاتي", "Autocorrelation"], ["فترة الثقة", "Confidence Interval"], ["فترة التنبؤ", "Prediction Interval"], ["الانحدار المتعدد", "Multiple Regression"], ["الانحدار", "Regression"], ["التنبؤ", "Forecast"], ["قيمة بي", "p-value"], ["معنوي", "Significant"], ["التباين", "Variance"], ["المتوسط", "Mean"], ["الوسيط", "Median"], ["المنوال", "Mode"], ["المدى", "Range"], ["المجتمع", "Population"], ["العيّنة", "Sample"], ["العينة", "Sample"], ["معلمة", "Parameter"], ["إحصاءة", "Statistic"], ["البسط", "Numerator"], ["المقام", "Denominator"], ["الأقواس", "Parentheses"], ["التربيع", "Square"], ["الجذر", "Square root"], ["المجهول", "Unknown x"], ["الميل", "Slope"], ["الثابت", "Intercept"], ["التابع", "Dependent variable"], ["المستقل", "Independent variable"], ["البواقي", "Residuals"], ["طردية", "Positive"], ["عكسية", "Negative"], ["الرتب", "Ranks"], ["الرتبة", "Rank"], ["سبيرمان", "Spearman"], ["بيرسون", "Pearson"], ["الخلية العصبية", "Neuron"], ["الشبكة العصبية", "Neural Network"], ["الوزن", "Weight"], ["الانحياز", "Bias"], ["دالة التنشيط", "Activation Function"], ["تعلّم بإشراف", "Supervised Learning"], ["التصنيف", "Classification"], ["التجميع", "Clustering"], ["تنقيب البيانات", "Data Mining"], ["نظام خبير", "Expert System"], ["الاستبيان", "Questionnaire"], ["استمارة الاستقصاء", "Questionnaire"], ["مقياس ليكرت", "Likert scale"], ["الصدق", "Validity"], ["الثبات", "Reliability"], ["الاعتبارات الشكلية", "Formal considerations"], ["الاعتبارات الفنية", "Technical considerations"], ["إحصاء وصفي", "Descriptive Statistics"], ["إحصاء استدلالي", "Inferential Statistics"], ["مستويات القياس", "Levels of Measurement"], ["طرق المعاينة", "Sampling Methods"]];
+const ann=t=>{let h=esc(t);const used=[];const parts=[];
+ GL.forEach(([a,e])=>{if(used.some(u=>u.includes(a)))return;const re=new RegExp("("+a+")(?![\u0621-\u064A\u0651])");const m=re.exec(h);if(!m)return;
+  if(h.slice(m.index+a.length,m.index+a.length+80).includes("("+e+")"))return;
+  const tok="\u0001"+parts.length+"\u0002";parts.push(a+' <bdi dir="ltr" class="ten">('+e+')</bdi>');h=h.slice(0,m.index)+tok+h.slice(m.index+a.length);used.push(a)});
+ return h.replace(/\u0001(\d+)\u0002/g,(_,i)=>parts[+i])};
 const fl=(html,cls)=>{const t=trOf(html);return `<div class="fxl ${cls||""}"><div class="l fx">${html}</div>${t?`<div class="r tr">${t}</div>`:""}</div>`};
 function bodyHTML(items){
  let k=0,c=0;const C=()=>"c"+(c++%8);
@@ -290,9 +296,9 @@ function bodyHTML(items){
   if(typeof it==="object"){const rows=it.tb;return `<div class="scroll"><table dir="${it.dir||"rtl"}">${rows.map((r,i)=>`<tr>${r.map(c=>{const t=i?"td":"th";return `<${t} dir="${c?dirOf(c):"rtl"}">${esc(c)}</${t}>`}).join("")}</tr>`).join("")}</table></div>`}
   const c=it[0],t=it.slice(1);
   if(c==="@")return fl(esc(t),C());
-  if(c==="•"){k++;return `<div class="r li ${C()}"><span class="num">${k}</span><span>${esc(t)}</span></div>`}
-  if(c==="!")return `<div class="r tip ${C()}">${esc(t)}</div>`;
-  return `<p class="r">${esc(it)}</p>`;
+  if(c==="•"){k++;return `<div class="r li ${C()}"><span class="num">${k}</span><span>${ann(t)}</span></div>`}
+  if(c==="!")return `<div class="r tip ${C()}">${ann(t)}</div>`;
+  return `<p class="r">${ann(it)}</p>`;
  }).join("");
 }
 function route(){
@@ -302,7 +308,7 @@ function route(){
 const chl=(x,i)=>{const t=trOf(x);return `<div class="cl k${i%6}"><div class="l">${x}</div>${t?`<div class="r tr">${t}</div>`:""}</div>`};
 function chalk(c){
  const lines=c.ch||[];$("chT").textContent=c.t;
- $("chL").innerHTML=lines.slice(0,shown).map((x,i)=>x[0]==="#"?`<div class="r">${esc(x.slice(1))}</div>`:chl(x,i)).join("");
+ $("chL").innerHTML=lines.slice(0,shown).map((x,i)=>x[0]==="#"?`<div class="r">${ann(x.slice(1))}</div>`:chl(x,i)).join("");
  $("rev").hidden=shown>=lines.length;
 }
 function render(){
@@ -311,20 +317,20 @@ function render(){
  const c=les.s[st.s];
  $("meta").textContent=`${les.n} · خطوة ${st.s+1} من ${les.s.length}`;
  $("barI").style.width=((st.s+1)/les.s.length*100)+"%";
- $("tt").textContent=c.t;$("body").innerHTML=bodyHTML(c.b);
+ $("tt").innerHTML=ann(c.t);$("body").innerHTML=bodyHTML(c.b);
  $("prev").disabled=st.l===0&&st.s===0;
  $("next").textContent=st.s<les.s.length-1?"الخطوة اللي بعدها":"الدرس اللي بعده";
  chalk(c);ask(c.q,st.l+"-"+st.s);
 }
 function ask(q,key,onDone){
  const box=$("qbox");
- box.innerHTML=`<p class="meta">سؤال سريع</p><h3 class="r">${esc(q.q)}</h3>${q.m?fl(esc(q.m),"c1"):""}<div style="height:10px"></div>${q.o.map((o,i)=>`<button type="button" class="opt c${(i*3+2)%8} ${dirOf(o)==="rtl"?"r":"l"}" data-i="${i}">${esc(o)}</button>`).join("")}<div class="fb" aria-live="polite"></div>`;
+ box.innerHTML=`<p class="meta">سؤال سريع</p><h3 class="r">${ann(q.q)}</h3>${q.m?fl(esc(q.m),"c1"):""}<div style="height:10px"></div>${q.o.map((o,i)=>`<button type="button" class="opt c${(i*3+2)%8} ${dirOf(o)==="rtl"?"r":"l"}" data-i="${i}">${dirOf(o)==="rtl"?ann(o):esc(o)}</button>`).join("")}<div class="fb" aria-live="polite"></div>`;
  box.querySelectorAll(".opt").forEach((b,i)=>b.onclick=()=>{
   const ok=i===q.a,fb=box.querySelector(".fb");
   box.querySelectorAll(".opt").forEach(x=>x.classList.remove("ok","bad"));
   b.classList.add(ok?"ok":"bad");
   fb.style.color=ok?"var(--ok)":"var(--bad)";
-  fb.innerHTML=ok?`<div class="r">صح! ${esc(q.w)}</div>${q.wm?fl(esc(q.wm),"c2"):""}`:`<div class="r">لأ، جرّب تاني. ارجع للسبورة واقرأ الخطوات.</div>`;
+  fb.innerHTML=ok?`<div class="r">صح! ${ann(q.w)}</div>${q.wm?fl(esc(q.wm),"c2"):""}`:`<div class="r">لأ، جرّب تاني. ارجع للسبورة واقرأ الخطوات.</div>`;
   if(ok&&key){st.done[key]=1;save();route()}
   onDone&&onDone(ok);
  });
