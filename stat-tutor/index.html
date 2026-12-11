@@ -30,6 +30,7 @@ button,textarea,h1,h2,h3{font-weight:800}
 .cl .tr{color:inherit;opacity:.85;font-size:14px}
 .fast{background:rgba(255,216,77,.14);border:2px solid var(--yel);border-radius:12px;padding:10px 14px;margin:0 0 14px;color:#fff;line-height:1.9}.fast b{color:var(--yel);font-size:17px}
 .ten{font-family:Inter,sans-serif;font-weight:800;opacity:.95;white-space:nowrap}
+.fld{position:relative}.hint{position:absolute;top:10px;left:12px;right:12px;pointer-events:none;opacity:.45;font-size:14px;line-height:1.6}.hint.off{display:none}
 .legend{color:var(--yel);margin:0 0 14px}
 .l{direction:ltr;text-align:left;unicode-bidi:isolate;font-family:Inter,system-ui,sans-serif}
 .r{direction:rtl;text-align:right;unicode-bidi:isolate;font-family:Cairo,system-ui,sans-serif}
@@ -118,8 +119,8 @@ footer{color:var(--mut);font-size:14px}
 <h2>حاسبة تشرحلك خطوة بخطوة</h2>
 <p class="meta">اكتب أرقامك مفصولة بفواصل أو مسافات.</p>
 <p class="meta">لو كتبت أرقام المتغير التاني كمان، هتطلعلك معادلة الانحدار والارتباط.</p>
-<label for="tx">أرقام المتغير الأول</label><div class="l meta">X</div><textarea id="tx" rows="2">2, 4, 4, 4, 5, 5, 7, 9</textarea>
-<label for="ty">أرقام المتغير التاني (اختياري، ونفس العدد)</label><div class="l meta">Y</div><textarea id="ty" rows="2"></textarea>
+<label for="tx">أرقام المتغير الأول</label><div class="l meta">X</div><div class="fld"><textarea id="tx" rows="3"></textarea><div class="hint" aria-hidden="true"><div class="r">إجباري: اكتب أرقامك وبينهم فاصلة، زي كده:</div><div class="l">2, 4, 4, 4, 5, 5, 7, 9</div></div></div>
+<label for="ty">أرقام المتغير التاني</label><div class="l meta">Y</div><div class="fld"><textarea id="ty" rows="3"></textarea><div class="hint" aria-hidden="true"><div class="r">اختياري: للانحدار، وبنفس عدد أرقام الأول، زي كده:</div><div class="l">2, 4, 5, 4, 5</div></div></div>
 <div class="nav"><button class="b pri" id="go" type="button">احسب واشرح</button><button class="b" id="ex2" type="button">جرّب مثال انحدار</button></div>
 </div>
 <div><div class="steps" id="out"></div></div>
@@ -363,7 +364,7 @@ const num=s=>s.split(/[\s,،;]+/).filter(Boolean).map(Number).filter(v=>!isNaN(v
 const r=v=>+v.toFixed(4);
 function solve(){
  const x=num($("tx").value),y=num($("ty").value),o=[];
- if(x.length<2){$("out").textContent="Enter at least 2 numbers in X.";return}
+ if(x.length<2){$("out").innerHTML=`<div class="r">اكتب رقمين على الأقل في خانة المتغير الأول، وبعدين دوس احسب واشرح.</div>`;return}
  const n=x.length,sx=x.reduce((a,b)=>a+b,0),m=sx/n,so=[...x].sort((a,b)=>a-b);
  const med=n%2?so[(n-1)/2]:(so[n/2-1]+so[n/2])/2;
  const d2=x.map(v=>(v-m)**2),ss=d2.reduce((a,b)=>a+b,0),vr=ss/(n-1),sd=Math.sqrt(vr);
@@ -381,8 +382,10 @@ function solve(){
  $("out").innerHTML=o.map((x,i)=>x?chl(x,i):"<br>").join("");
 }
 $("go").onclick=solve;
-$("ex2").onclick=()=>{$("tx").value="1, 2, 3, 4, 5";$("ty").value="2, 4, 5, 4, 5";solve()};
-render();solve();
+const hints=()=>document.querySelectorAll(".fld").forEach(f=>f.querySelector(".hint").classList.toggle("off",f.querySelector("textarea").value.trim()!==""));
+["tx","ty"].forEach(i=>$(i).addEventListener("input",hints));
+$("ex2").onclick=()=>{$("tx").value="1, 2, 3, 4, 5";$("ty").value="2, 4, 5, 4, 5";hints();solve()};
+render();hints();solve();
 }
 </script>
 </body>
